@@ -1,4 +1,3 @@
-
 import argparse
 from pathlib import Path
 
@@ -51,7 +50,6 @@ def main():
         prog="pracflow",
         description="Create standard practical assignment folders and files."
     )
-
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     create_parser = subparsers.add_parser(
@@ -86,18 +84,16 @@ def main():
         directory = Path(args.directory)
         if not directory.is_dir():
             parser.error(f"Not a directory: {directory}")
-
         folders = sorted(
             item.name for item in directory.iterdir()
             if item.is_dir()
         )
-
         if folders:
             print("\n".join(folders))
         else:
             print("No folders found.")
+        return
 
 
 if __name__ == "__main__":
     main()
-

@@ -1,124 +1,245 @@
-# PracFlow – Practical Assignment Folder Generator
+# PracFlow
 
-**Project Name:** PracFlow  
-**Team Members:** Samin and Anirudh  
-**Programming Language:** Python 3
+> PracFlow — a command-line tool that creates standard practical assignment folders and starter files automatically.
+
+**Team:** Samin , Anirudh
+**Repository:** [URL]
+**Date:** 28-10-2026
 
 ---
 
-## 1. Introduction
+## 1. The problem
 
-PracFlow is a Python-based command-line application that automatically creates standard folders and starter files for practical assignments.
+> Do not describe a problem in general terms. Describe **a thing you personally do**, repeatedly, that is slower than it should be.
+>
+> You must include evidence from your own machine. This is not optional.
 
-The main purpose of this project is to reduce repetitive manual work when preparing practical assignment folders.
+### What we keep doing by hand
 
-Instead of manually creating folders and files, users can execute a single command in the terminal, and PracFlow automatically generates the required structure.
+> Write the actual sequence of commands you run today, exactly as you type them.
 
-## 2. Problem Statement
+'''bash
+cd ~/Documents/Practical3
+python3 utility.py
+python3 practical4_recursion_exceptions.py
+python3 practical6_oop_dunder.py
+touch run.py
+'''
 
-While working on practical assignments, students repeatedly create folders, Python files, README files and notes manually.
+### Evidence that this is real
 
-This process takes time and creates repetitive work.
+> Prove you actually do this. Your shell remembers.
 
-PracFlow solves this problem by automating folder and starter-file creation through simple terminal commands.
+```bash
+history | grep -E 'mkdir|touch' | wc -l
+```
 
-## 3. Objectives
+```
+4
 
-- Automate practical assignment folder creation.
-- Generate standard starter files automatically.
-- Reduce repetitive manual work.
-- Provide a simple command-line interface.
-- Prevent duplicate folder creation.
-- Allow users to preview changes before creating files.
+```
 
-## 4. Technologies Used
+> I create or prepare practical assignment files several times while working on my MCA assignments. My shell history shows four matching mkdir or touch commands; I will measure the time saved after testing PracFlow.
 
-| Technology | Purpose |
+### Who else has this problem
+
+> My classmates may face a similar problem when creating folders and starter files for practical assignments. I will ask one classmate whether they repeat these steps and record their actual feedback.
+
+---
+
+## 2. Prior art — what already exists
+
+> **This is the most important section in the document and the one that gets marked hardest.**
+>
+> The command line has been under continuous development since 1969. The chance that nobody has attempted your idea is close to zero. If you write "nothing like this exists", you have not looked.
+>
+> Your job is not to find an empty space. It is to find the *closest existing things* and say precisely where they stop being useful for your case.
+
+### Tools we found and actually tried
+
+| Copier 9.10.3 | PyPI / Copier documentation | Generates projects from templates; supports copying and updating projects | It is template-oriented; we need to test whether it conveniently creates our specific practical folders and starter files |
+
+| Tool | Where we found it | What it does | Why it does not solve our problem |
+|---|---|---|---|
+| | | | |
+| | | | |
+| | | | |
+
+### Evidence of trying them
+
+'''bash
+~/Library/Python/3.9/bin/copier --version
+copier 9.10.3
+'''
+
+```bash
+~/Library/Python/3.9/bin/cookiecutter --version
+```
+Cookiecutter 2.6.0 from /Users/shaikhsamin/Library/Python/3.9/lib/python/site-packages (Python 3.9.6 ...)
+```
+
+Cookiecutter successfully reported its installed version as 2.6.0. During the project-generation test, it asked 11 configuration questions but failed during the post-generation hook with a "TypeError" related to an unsupported operation between "type" and "NoneType". Therefore, successful project generation could not be verified. This test showed that Cookiecutter can provide reusable project templates, but its generation process did not complete successfully in our test environment. We still need a tool that can quickly create our specific practical assignment folders and starter files with minimal manual effort.
+
+### Where we searched
+
+
+- [>] `man -k <keyword>` — searched the manual pages on our own machines
+- [ ] GitHub search
+- [ ] Homebrew: `brew search <keyword>`
+- [ ] Stack Overflow — is somebody asking for this?
+- [>] npm / PyPI
+- [ ] Asked a human: [who, and what they said]
+
+### The gap, in one sentence
+
+> Existing tools can generate projects from reusable templates, but our workflow needs a simple command that creates the specific practical-assignment folders and starter files we repeatedly make by hand.
+
+> **If you cannot complete that sentence, stop and talk to me before going further.** A project with no gap is not a failed project — it is a project that needs its scope adjusted, and that is a normal thing that happens to real engineers. Finding out now is cheap. Finding out in your presentation is not.
+
+---
+
+## 3. What we are building
+
+### In scope
+
+> - Create a practical folder using a name supplied by the user.
+- Generate standard starter files inside the folder.
+- List the files and folders created by the tool.
+- Provide `--help` and `--dry-run` options.
+
+### Out of scope
+
+> - Automatically submit assignments to Google Classroom.
+- Create or modify files outside the user-selected project directory.
+
+### How we will know it worked
+
+> This tool is successful if it turns several manual folder and file creation commands into one command, and we actually use it after the assignment ends.
+
+---
+
+## 4. Tech stack
+
+| Choice | What we picked | Why, and what we rejected |
+|---|---|---|
+| Language | Python 3 | Easy to learn and suitable for creating folders and files. We rejected Bash because Python is easier to maintain as the project grows. |
+| Argument parsing | `argparse` | Built into Python and supports `--help`, `--dry-run`, and other command-line options without installing extra packages. |
+| Other dependencies | Python standard library only | Modules such as `pathlib` and `shutil` are enough for basic filesystem operations. |
+| Testing | Python `unittest` | Built into Python and lets us test folder creation and error handling without extra dependencies. |
+| Packaging / install method | Run using `python3 pracflow.py` | Simple for a student project; no package installation is required. |
+
+---
+
+## 5. Architecture
+
+flowchart TD
+    A[User runs PracFlow] --> B[Parse command-line arguments]
+    B --> C{Valid arguments?}
+    C -->|No| D[Show error and help]
+    C -->|Yes| E{Dry run?}
+    E -->|Yes| F[Show planned folders and files]
+    E -->|No| G[Create practical folder]
+    G --> H[Generate starter files]
+    F --> I[Exit]
+    H --> I
+```
+
+### Components
+
+| Part | Responsibility | File |
+|---|---|---|
+| Command-line interface | Reads folder name and flags | `pracflow.py` |
+| Argument parser | Validates input and handles help and dry-run | `pracflow.py` |
+| Folder generator | Creates the folder and starter files | `pracflow.py` |
+| Tests | Checks expected folder and file creation | `test_pracflow.py` |
+
+### Data flow
+
+The user enters a practical folder name and optional flags through the command line. PracFlow validates the input, then either displays the folders and starter files that would be created when "--dry-run" is used or creates the requested folder and files using Python's "pathlib" module. The result is displayed in the terminal, and no external API or database is required.
+
+### What happens when things go wrong
+
+If this happens| The tool does this
+The user does not provide a folder name| Display an error message and usage instructions.
+A folder with the same name already exists| Display a clear error and avoid overwriting existing files.
+The program does not have permission to create files| Display an error message explaining that the operation failed.
+
+---
+
+## 6. Usage
+
+> This is the contract between your tool and its user. Write it **before** you finish building, because designing the interface first usually changes the design.
+
+### Synopsis
+
+```
+python3 pracflow.py [options] <folder_name>
+```
+
+### Commands and flags
+
+| Flag | Long form | What it does | Default |
+|---|---|---|---|
+| `-h` | `--help` | Shows usage instructions and exits | Off |
+| `-n` | `--dry-run` | Shows planned folders and files without creating them | Off |
+| `-v` | `--verbose` | Displays detailed progress messages | Off |
+
+> `--dry-run` is strongly recommended for any tool that deletes, moves or changes things. It is also the single easiest way to make your demo safe to run live in front of the class.
+
+### Examples
+
+Basic use
+
+$ python3 pracflow.py Practical8
+
+Expected output:
+
+Success: Created folder 'Practical8'
+Created: README.md
+Created: main.py
+Created: notes.txt
+
+With a flag
+
+$ python3 pracflow.py Practical5 --dry-run
+
+Expected output:
+
+Dry run: no files or folders were created.
+Would create folder: Practical8
+Would create files: README.md, main.py, notes.txt
+
+When it fails
+
+$ python3 pracflow.py --nonsense
+
+Expected output:
+
+usage: pracflow.py [-h] [-n] [-v] folder_name
+pracflow.py: error: unrecognized arguments: --nonsense
+```
+
+### Exit codes
+
+| Code | Meaning |
 |---|---|
-| Python 3 | Main programming language |
-| argparse | Handles command-line arguments |
-| pathlib | Manages folders and file paths |
-| Python standard library | Provides built-in functionality |
+| 0 | Command completed successfully. |
+| 1 | Folder or file creation failed. |
+| 2 | Invalid command-line arguments. |
 
-No external Python libraries or database are required.
+### Installation
 
-## 5. Features
-
-### A. Create Command
-
-Creates a practical assignment folder with three starter files.
-
-### B. Dry-Run
-
-Previews the folder and files that would be created without making actual changes.
-
-### C. Verbose Mode
-
-Displays detailed information about each file being created.
-
-### D. List Command
-
-Displays practical folders available in the selected directory.
-
-### E. Duplicate Folder Protection
-
-Checks whether a folder already exists and prevents duplicate creation.
-
-### F. Input Validation
-
-Checks that the user enters a valid folder name instead of an absolute or multi-level path.
-
-### G. Error Handling
-
-Handles operating-system-related errors during folder and file creation.
-
-## 6. Project Structure
-
-The project contains the following files:
-
-PracFlow/
-- pracflow.py
-- PROJECT.md
-
-Generated practical folders contain:
-
-Practical1/
-- README.md
-- main.py
-- notes.txt
-
-### Description of Generated Files
-
-**README.md:** Contains sections for Aim, Procedure and Output.
-
-**main.py:** Contains starter Python code for the practical assignment.
-
-**notes.txt:** Provides a place to write additional practical notes.
-
-## 7. Working of the Project
-
-1. The user enters a command in the terminal.
-2. The argparse module reads and processes the command.
-3. The program validates the folder name.
-4. It checks whether the folder already exists.
-5. If dry-run is enabled, it displays the planned files without creating them.
-6. Otherwise, pathlib creates the practical folder.
-7. A dictionary stores the filenames and their initial contents.
-8. A for loop generates the three starter files.
-9. The program displays a success or error message.
-
-## 8. Commands to Execute the Project
-
-### Display Help
-
-```bash
+git clone <your-repository-url>
+cd <your-repository-folder>
 python3 pracflow.py --help
-```
 
-### Create a Practical Folder
+---
 
-```bash
-python3 pracflow.py create Practical1
-```
+## 7. References
 
-### Preview
+- "Python "argparse" documentation" (https://docs.python.org/3/library/argparse.html) — Reference for designing command-line arguments and help messages.
+- "Python "pathlib" documentation" (https://docs.python.org/3/library/pathlib.html) — Reference for working with directories and file paths.
+- "Python "unittest" documentation" (https://docs.python.org/3/library/unittest.html) — Reference for writing tests.
+- "Copier documentation" (https://copier.readthedocs.io/) — Examined an existing project-template generator and tested its version and help commands.
+- "Cookiecutter documentation" (https://cookiecutter.readthedocs.io/) — Examined an existing project-template generator and tested its version and generation workflow.
+- "Yeoman documentation" (https://yeoman.io/) — Examined an existing project scaffolding tool using its Angular generator.
